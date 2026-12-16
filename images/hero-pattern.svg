@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" role="img" aria-labelledby="t">
+  <title id="t">Abstract illustration of connected data points</title>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4f46e5"/>
+      <stop offset="1" stop-color="#0ea5e9"/>
+    </linearGradient>
+  </defs>
+  <circle cx="240" cy="240" r="220" fill="url(#g)" opacity="0.12"/>
+  <circle cx="240" cy="240" r="160" fill="none" stroke="url(#g)" stroke-width="2" stroke-dasharray="6 10" opacity="0.6"/>
+  <g stroke="#6366f1" stroke-width="2.5" opacity="0.7">
+    <line x1="140" y1="150" x2="250" y2="110"/><line x1="250" y1="110" x2="350" y2="180"/>
+    <line x1="140" y1="150" x2="200" y2="260"/><line x1="200" y1="260" x2="350" y2="180"/>
+    <line x1="200" y1="260" x2="300" y2="340"/><line x1="350" y1="180" x2="300" y2="340"/>
+    <line x1="140" y1="150" x2="120" y2="320"/><line x1="120" y1="320" x2="300" y2="340"/>
+    <line x1="250" y1="110" x2="200" y2="260"/>
+  </g>
+  <g fill="#ffffff" stroke="#4f46e5" stroke-width="4">
+    <circle cx="140" cy="150" r="14"/><circle cx="250" cy="110" r="12"/><circle cx="350" cy="180" r="16"/>
+    <circle cx="120" cy="320" r="11"/><circle cx="300" cy="340" r="14"/>
+  </g>
+  <circle cx="200" cy="260" r="24" fill="#4f46e5"/>
+  <circle cx="200" cy="260" r="10" fill="#ffffff"/>
+</svg>

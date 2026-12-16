@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thinking Machines: A Beginner's Field Guide to AI</title>
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <!-- My hand-written stylesheet (Custom CSS 2) -->
+  <link rel="stylesheet" href="css/scratch.css">
+</head>
+<body>
+
+  <!-- Div 1: page header -->
+  <div class="page-header" id="top">
+    <span class="kicker">My hobby</span>
+    <h1>Thinking Machines</h1>
+    <p>A beginner's field guide to artificial intelligence: what it is, where it came from,
+       how it learns, and why it matters for business.</p>
+  </div>
+
+  <!-- Div 2: sticky navigation with on-page anchors and links to my other pages -->
+  <div class="top-nav">
+    <a href="#what-is-ai">What is AI?</a>
+    <a href="#history">History</a>
+    <a href="#video">How it learns</a>
+    <a href="#data">AI by the numbers</a>
+    <a href="#try-it">Try it</a>
+    <a href="index.html">Portfolio home</a>
+    <a href="resume.html">Résumé</a>
+    <a href="app.html">Web app</a>
+  </div>
+
+  <!-- Div 3: two-column layout -->
+  <div class="layout">
+
+    <!-- Div 4: main content -->
+    <div class="main-content">
+
+      <div class="content-card" id="what-is-ai">
+        <h2>What is AI?</h2>
+        <p>
+          Artificial intelligence is the practice of building computer systems that do things we
+          normally associate with human thinking: recognizing images, understanding language,
+          spotting patterns, and making predictions. Most modern AI is <strong>machine learning</strong>.
+          Instead of following rules a programmer wrote by hand, the computer studies thousands of
+          examples and adjusts itself until its answers get better.
+        </p>
+        <p>
+          The workhorse behind today's AI is the <strong>neural network</strong>. It's a stack of simple math
+          units ("neurons") connected by adjustable weights. Each neuron does something tiny, but
+          millions of them working together can learn surprisingly complex skills.
+        </p>
+        <figure class="figure">
+          <img src="images/neural-network.svg" alt="Diagram of a neural network with an input layer, a hidden layer, and an output layer">
+          <figcaption>A simple neural network: inputs flow through a hidden layer to produce outputs. (Illustration made for this site.)</figcaption>
+        </figure>
+      </div>
+
+      <div class="content-card" id="history">
+        <h2>A short history of AI</h2>
+        <p>AI is older than most people think. Here are six milestones that shaped the field:</p>
+        <ol class="timeline">
+          <li><strong>1950: Alan Turing asks "Can machines think?"</strong>
+            <ul>
+              <li>His paper proposed the "imitation game," now called the Turing test.</li>
+              <li>It framed intelligence as something you could test by behavior.</li>
+            </ul>
+          </li>
+          <li><strong>1956: The Dartmouth workshop</strong>
+            <ul>
+              <li>Researchers gathered for a summer project and popularized the term "artificial intelligence."</li>
+              <li>Many consider this the official birth of AI as a field.</li>
+            </ul>
+          </li>
+          <li><strong>1997: Deep Blue defeats Garry Kasparov</strong>
+            <ul>
+              <li>IBM's chess computer beat the reigning world champion in a match.</li>
+              <li>It won by searching enormous numbers of positions, not by learning like a person.</li>
+            </ul>
+          </li>
+          <li><strong>2012: Deep learning breaks through</strong>
+            <ul>
+              <li>A neural network called AlexNet won the ImageNet image-recognition competition by a wide margin.</li>
+              <li>Powerful graphics cards (GPUs) made training big networks practical.</li>
+            </ul>
+          </li>
+          <li><strong>2017: The transformer</strong>
+            <ul>
+              <li>Google researchers introduced a new architecture built on "attention."</li>
+              <li>Transformers became the foundation of today's large language models.</li>
+            </ul>
+          </li>
+          <li><strong>2022 and beyond: Generative AI goes mainstream</strong>
+            <ul>
+              <li>Chatbots and image generators reached hundreds of millions of everyday users.</li>
+              <li>Businesses began using AI for writing, coding, customer service, and analysis.</li>
+            </ul>
+          </li>
+        </ol>
+      </div>
+
+      <div class="content-card" id="video">
+        <h2>How a neural network learns</h2>
+        <p>
+          This video from 3Blue1Brown is the clearest explanation I've found. It shows how a network
+          can learn to recognize handwritten digits, using animation instead of heavy math.
+        </p>
+        <div class="video-wrap">
+          <iframe src="https://www.youtube.com/embed/aircAruvnKk"
+                  title="But what is a neural network? | Deep learning chapter 1"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  referrerpolicy="strict-origin-when-cross-origin"
+                  allowfullscreen></iframe>
+        </div>
+        <p class="source-note">Video: "But what is a neural network?" by 3Blue1Brown on YouTube.</p>
+      </div>
+
+      <div class="content-card" id="data">
+        <h2>AI by the numbers</h2>
+        <p>
+          How much value could AI create for businesses? The McKinsey Global Institute studied more than
+          400 real use cases. Use the drop-down menus and click the bubbles to explore which industries
+          and business functions stand to gain the most.
+        </p>
+        <div class="tableau-wrap">
+          <iframe src="https://public.tableau.com/views/Artificial_Intelligence/Impact_of_AI_and_Analytics?:embed=y&amp;:showVizHome=no&amp;:toolbar=bottom&amp;:display_count=no"
+                  title="Interactive Tableau dashboard: estimated impact of AI by industry, function and business problem"
+                  loading="lazy"
+                  allowfullscreen></iframe>
+        </div>
+        <p class="source-note">
+          Interactive dashboard by the McKinsey Global Institute, hosted on
+          <a href="https://public.tableau.com/app/profile/mckinsey.analytics/viz/Artificial_Intelligence/Impact_of_AI_and_Analytics" target="_blank" rel="noopener">Tableau Public</a>.
+          On a small screen, scroll sideways inside the box to see the whole dashboard.
+        </p>
+      </div>
+
+      <div class="content-card" id="try-it">
+        <h2>Try it yourself</h2>
+        <p>
+          Reading about neural networks is one thing. Watching one learn is better. I built
+          <a href="app.html">Neural Playground</a>, a small web app where you drop colored points on a
+          canvas and watch a tiny neural network figure out how to separate them, live.
+        </p>
+        <div class="callout">
+          <strong>Challenge:</strong> load the "Spiral" pattern and find the smallest network that
+          can still reach 95% accuracy.
+        </div>
+        <p><a class="back-to-top" href="#top">&uarr; Back to top</a></p>
+      </div>
+
+    </div>
+
+    <!-- Div 5: sidebar -->
+    <div class="sidebar">
+      <h3>Quick facts</h3>
+      <ul>
+        <li><strong>AI</strong> is the broad goal of making machines act intelligently.</li>
+        <li><strong>Machine learning</strong> is AI that learns from data.</li>
+        <li><strong>Deep learning</strong> is machine learning with many-layered neural networks.</li>
+        <li><strong>Generative AI</strong> creates new text, images, or code.</li>
+      </ul>
+      <h3>On this page</h3>
+      <ul>
+        <li><a href="#what-is-ai">What is AI?</a></li>
+        <li><a href="#history">A short history</a></li>
+        <li><a href="#video">Video explainer</a></li>
+        <li><a href="#data">Interactive dashboard</a></li>
+        <li><a href="#try-it">Try it yourself</a></li>
+      </ul>
+      <a class="cta" href="app.html">Launch Neural Playground &rarr;</a>
+    </div>
+
+  </div>
+
+  <!-- Div 6: footer with navigation back to the professional pages -->
+  <div class="page-footer">
+    <p>
+      <a href="index.html">Portfolio home</a>
+      <a href="resume.html">Résumé</a>
+      <a href="app.html">Neural Playground</a>
+      <a href="#top">Back to top</a>
+    </p>
+    <p>Hand-coded from a blank HTML file by Sebastian, 2026.</p>
+  </div>
+
+</body>
+</html>

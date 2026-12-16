@@ -1,0 +1,222 @@
+/* ==========================================================
+   Custom CSS 2: hand-written stylesheet for scratch.html
+   (no Bootstrap)
+   ========================================================== */
+
+/* 1. Page basics: custom background color, font family, font color */
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background-color: #f4f1ea;               /* custom background color */
+  color: #1d2733;                          /* font color */
+  font-family: "Source Sans 3", "Segoe UI", Helvetica, Arial, sans-serif;  /* font family */
+  font-size: 18px;
+  line-height: 1.65;
+}
+
+/* 2. Headings use a second font family and color */
+h1, h2, h3 {
+  font-family: "Fraunces", Georgia, "Times New Roman", serif;
+  color: #14213d;
+  line-height: 1.2;
+}
+
+a { color: #b5560b; }
+a:hover { color: #14213d; }
+
+/* 3. Header block (div) */
+.page-header {
+  position: relative;
+  background-color: #14213d;
+  color: #e5ecf4;
+  padding: 64px 24px 56px;
+  text-align: center;
+}
+.page-header h1 {
+  color: #ffffff;
+  font-size: 2.8rem;
+  margin: 0 0 12px;
+}
+.page-header p {
+  max-width: 640px;
+  margin: 0 auto;
+  color: #c9d6e3;
+}
+.page-header .kicker {
+  display: inline-block;
+  margin-bottom: 14px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background-color: #fca311;
+  color: #14213d;
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* 4. Sticky navigation bar (div positioned with position: sticky) */
+.top-nav {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background-color: #ffffff;
+  border-bottom: 3px solid #fca311;
+  padding: 12px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 22px;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+.top-nav a {
+  color: #14213d;
+  text-decoration: none;
+}
+.top-nav a:hover { color: #b5560b; text-decoration: underline; }
+
+/* 5. Two-column layout: main content div + sidebar div */
+.layout {
+  max-width: 1180px;
+  margin: 40px auto;
+  padding: 0 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 32px;
+  align-items: start;
+}
+
+.main-content { min-width: 0; }   /* lets wide embeds scroll inside their box */
+
+.content-card {
+  background-color: #ffffff;
+  border-radius: 18px;
+  padding: 32px 36px;
+  margin-bottom: 28px;
+  box-shadow: 0 6px 18px rgba(20, 33, 61, 0.08);
+}
+.content-card h2 {
+  margin-top: 0;
+  font-size: 1.8rem;
+  border-left: 6px solid #fca311;
+  padding-left: 14px;
+}
+
+/* Sidebar div positioned so it follows you while scrolling */
+.sidebar {
+  position: sticky;
+  top: 80px;
+  background-color: #e9edf3;
+  border-radius: 18px;
+  padding: 24px;
+  font-size: 0.95rem;
+}
+.sidebar h3 { margin-top: 0; font-size: 1.2rem; }
+.sidebar ul { padding-left: 20px; margin: 0 0 16px; }
+.sidebar .cta {
+  display: block;
+  text-align: center;
+  background-color: #14213d;
+  color: #ffffff;
+  text-decoration: none;
+  padding: 12px;
+  border-radius: 12px;
+  font-weight: 700;
+}
+.sidebar .cta:hover { background-color: #b5560b; color: #ffffff; }
+
+/* 6. Figure with the custom image */
+.figure {
+  margin: 24px 0 8px;
+  text-align: center;
+}
+.figure img {
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  border-radius: 16px;
+}
+.figure figcaption {
+  font-size: 0.9rem;
+  color: #5b6573;
+  margin-top: 8px;
+}
+
+/* 7. Lists: ordered list with nested unordered lists */
+.timeline { padding-left: 24px; }
+.timeline > li { margin-bottom: 14px; }
+.timeline > li::marker { color: #b5560b; font-weight: 700; }
+.timeline ul {
+  list-style-type: square;
+  margin-top: 6px;
+  color: #3c4757;
+}
+
+/* 8. Responsive video and Tableau embeds */
+.video-wrap {
+  position: relative;
+  width: 100%;
+  padding-top: 56.25%;        /* 16:9 */
+  border-radius: 14px;
+  overflow: hidden;
+  background-color: #000000;
+}
+.video-wrap iframe {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.tableau-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #d6dbe3;
+  border-radius: 14px;
+}
+.tableau-wrap iframe {
+  display: block;
+  width: 100%;
+  min-width: 1000px;
+  height: 1050px;
+  border: 0;
+}
+.source-note {
+  font-size: 0.88rem;
+  color: #5b6573;
+}
+
+/* 9. Callout box */
+.callout {
+  background-color: #fff4d6;
+  border-left: 6px solid #fca311;
+  padding: 16px 20px;
+  border-radius: 10px;
+}
+
+/* 10. Footer block (div) */
+.page-footer {
+  background-color: #14213d;
+  color: #c9d6e3;
+  text-align: center;
+  padding: 32px 24px;
+}
+.page-footer a { color: #fca311; margin: 0 10px; font-weight: 600; }
+
+.back-to-top {
+  display: inline-block;
+  margin-top: 8px;
+  font-weight: 700;
+}
+
+/* Mobile: stack the columns */
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { position: static; }
+  .page-header h1 { font-size: 2.1rem; }
+  .content-card { padding: 24px; }
+}

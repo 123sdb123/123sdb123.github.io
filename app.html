@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neural Playground: Watch a Tiny Brain Learn</title>
+<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --panel-2: #273449;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --orange: #f59e0b;
+    --blue: #38bdf8;
+    --accent: #a78bfa;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(circle at 20% 0%, #1e1b4b 0%, var(--bg) 55%);
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", Helvetica, Arial, sans-serif;
+    min-height: 100vh;
+  }
+  a { color: var(--blue); }
+  header {
+    max-width: 1200px; margin: 0 auto; padding: 22px 20px 6px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+  }
+  header h1 { margin: 0; font-size: 1.7rem; letter-spacing: -0.01em; }
+  header h1 span { color: var(--orange); }
+  header p { margin: 4px 0 0; color: var(--muted); }
+  nav a {
+    color: var(--text); text-decoration: none; margin-left: 14px; font-weight: 600; font-size: 0.95rem;
+    padding: 6px 12px; border-radius: 999px; background: var(--panel);
+  }
+  nav a:hover { background: var(--panel-2); color: #fff; }
+  main {
+    max-width: 1200px; margin: 0 auto; padding: 14px 20px 40px;
+    display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px;
+  }
+  .panel { background: var(--panel); border-radius: 16px; padding: 18px; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+  .panel h2 { margin: 0 0 10px; font-size: 1.05rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .stage { position: relative; }
+  #plot {
+    width: 100%; aspect-ratio: 1 / 1; display: block; border-radius: 12px; cursor: crosshair;
+    background: #0b1220; touch-action: none;
+  }
+  .readout {
+    position: absolute; left: 12px; top: 12px; padding: 6px 10px; border-radius: 8px;
+    background: rgba(15, 23, 42, .85); font-size: .9rem; pointer-events: none;
+  }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
+  button, select {
+    font: inherit; font-size: .92rem; color: var(--text); background: var(--panel-2);
+    border: 1px solid #334155; border-radius: 10px; padding: 8px 12px; cursor: pointer;
+  }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); color: #1e1b4b; border-color: var(--accent); font-weight: 700; }
+  button.primary:hover { filter: brightness(1.08); }
+  button.class-btn[aria-pressed="true"] { outline: 2px solid #fff; }
+  .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+  .hint { color: var(--muted); font-size: .88rem; margin: 10px 0 0; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+  .stat { background: var(--panel-2); border-radius: 12px; padding: 10px; text-align: center; }
+  .stat b { display: block; font-size: 1.35rem; }
+  .stat small { color: var(--muted); }
+  #mood { text-align: center; font-size: 1.05rem; font-weight: 700; margin: 4px 0 12px; min-height: 1.4em; }
+  label { display: block; font-size: .9rem; color: var(--muted); margin: 12px 0 4px; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .row { display: flex; gap: 8px; }
+  .row > * { flex: 1; }
+  canvas.small { width: 100%; display: block; background: #0b1220; border-radius: 10px; }
+  details { margin-top: 16px; }
+  summary { cursor: pointer; font-weight: 700; }
+  details p, details li { color: #cbd5e1; font-size: .93rem; line-height: 1.55; }
+  .tutorials { grid-column: 1 / -1; }
+  .tutorials-intro { margin: 0 0 16px; color: var(--muted); font-size: .95rem; }
+  .tutorial-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .tutorial-card { background: var(--panel-2); border: 1px solid #334155; border-radius: 12px; padding: 14px 16px; }
+  .tutorial-card h3 { margin: 0 0 8px; font-size: 1rem; color: var(--text); display: flex; align-items: center; gap: 8px; }
+  .tutorial-num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 24px; height: 24px; border-radius: 999px; font-size: .82rem; font-weight: 700;
+    background: var(--accent); color: #1e1b4b; flex-shrink: 0;
+  }
+  .tutorial-card ol, .tutorial-card ul { margin: 0; padding-left: 18px; color: #cbd5e1; font-size: .9rem; line-height: 1.55; }
+  .tutorial-card li + li { margin-top: 4px; }
+  kbd {
+    display: inline-block; padding: 1px 6px; font: 600 .82em "Segoe UI", Helvetica, Arial, sans-serif;
+    color: var(--text); background: #0f172a; border: 1px solid #475569; border-radius: 5px;
+  }
+  footer { text-align: center; color: var(--muted); font-size: .88rem; padding: 0 20px 30px; }
+  @media (max-width: 900px) { main, .tutorial-grid { grid-template-columns: 1fr; } nav a { margin-left: 0; margin-right: 8px; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Neural <span>Playground</span></h1>
+    <p>Place some dots, build a tiny brain, and watch it learn to tell them apart.</p>
+  </div>
+  <nav>
+    <a href="scratch.html">&larr; AI field guide</a>
+    <a href="index.html">Portfolio home</a>
+  </nav>
+</header>
+
+<main>
+  <section class="panel">
+    <div class="stage">
+      <canvas id="plot" width="560" height="560" aria-label="Training canvas. Click to add data points."></canvas>
+      <div class="readout" id="readout">Hover over the canvas to see what the network thinks</div>
+    </div>
+    <div class="toolbar">
+      <span style="color:var(--muted);font-size:.9rem">Paint:</span>
+      <button class="class-btn" id="paintA" aria-pressed="true"><span class="swatch" style="background:var(--orange)"></span>Orange</button>
+      <button class="class-btn" id="paintB" aria-pressed="false"><span class="swatch" style="background:var(--blue)"></span>Blue</button>
+      <span style="flex:1"></span>
+      <select id="preset" aria-label="Load a data pattern">
+        <option value="">Load a pattern&hellip;</option>
+        <option value="blobs">Two clusters (easy)</option>
+        <option value="xor">XOR checkerboard</option>
+        <option value="circle">Circle in a ring</option>
+        <option value="spiral">Spiral (hard)</option>
+      </select>
+      <button id="clear">Clear dots</button>
+    </div>
+    <p class="hint">Click to add a dot in the selected color. Right-click (or Shift + click) adds the other color. Press <b>1</b> or <b>2</b> to switch colors, and <b>Space</b> to start or pause training.</p>
+  </section>
+
+  <aside class="panel">
+    <h2>Training</h2>
+    <div class="stats">
+      <div class="stat"><b id="epoch">0</b><small>epochs</small></div>
+      <div class="stat"><b id="loss">&ndash;</b><small>loss</small></div>
+      <div class="stat"><b id="acc">&ndash;</b><small>accuracy</small></div>
+    </div>
+    <div id="mood">Add some dots to get started</div>
+    <div class="row">
+      <button class="primary" id="train">&#9654; Train</button>
+      <button id="step">Step</button>
+      <button id="reset">New brain</button>
+    </div>
+
+    <label for="layers">Hidden layers: <b id="layersVal">2</b></label>
+    <input type="range" id="layers" min="1" max="3" value="2">
+
+    <label for="neurons">Neurons per layer: <b id="neuronsVal">6</b></label>
+    <input type="range" id="neurons" min="1" max="12" value="6">
+
+    <label for="lr">Learning rate: <b id="lrVal">0.03</b></label>
+    <input type="range" id="lr" min="0" max="6" value="3">
+
+    <label>Loss over time</label>
+    <canvas class="small" id="lossChart" width="320" height="90"></canvas>
+
+    <label>The brain (blue = negative weight, orange = positive)</label>
+    <canvas class="small" id="netView" width="320" height="170"></canvas>
+
+    <details>
+      <summary>How does this work?</summary>
+      <p>Each dot has two numbers (its x and y position) and a label (orange or blue). The network
+        passes those numbers through layers of "neurons." Each neuron multiplies its inputs by weights,
+        adds them up, and squashes the result.</p>
+      <ul>
+        <li><b>Training</b> nudges every weight a little in the direction that reduces the error. This is called gradient descent.</li>
+        <li><b>Loss</b> measures how wrong the network is. Lower is better.</li>
+        <li><b>The colored background</b> is the network's guess for every spot on the canvas. Strong color means it's confident.</li>
+        <li><b>Learning rate</b> controls the step size. Too big and it bounces around, too small and it crawls.</li>
+      </ul>
+      <p>Try the spiral with one tiny layer and it will fail. Add layers and neurons, and it can curve
+        its boundary to fit. That's why deep learning uses deep networks.</p>
+    </details>
+  </aside>
+
+  <section class="panel tutorials" id="tutorials">
+    <h2>Quick Tutorials &mdash; Not Sure Where to Start?</h2>
+    <p class="tutorials-intro">Follow any of these short walkthroughs to see how the neural network reacts to different patterns and settings.</p>
+    <div class="tutorial-grid">
+      <div class="tutorial-card">
+        <h3><span class="tutorial-num">1</span>Watch it learn the default pattern</h3>
+        <ol>
+          <li>Press <b>&#9654; Train</b> (or hit <kbd>Space</kbd>).</li>
+          <li>Watch the background split into orange and blue, <b>loss</b> drop toward 0.00, <b>accuracy</b> climb to 100%, and the <b>Loss over time</b> graph slope down.</li>
+          <li>Hover your mouse over the canvas to see how confident the network is at that exact spot.</li>
+          <li>Press <kbd>Space</kbd> again to pause.</li>
+        </ol>
+      </div>
+      <div class="tutorial-card">
+        <h3><span class="tutorial-num">2</span>Try a hard pattern (Spiral)</h3>
+        <ol>
+          <li>Open <b>Load a pattern&hellip;</b> and choose <b>Spiral (hard)</b>.</li>
+          <li>Drag <b>Hidden layers</b> to <b>1</b> and <b>Neurons per layer</b> to <b>2</b>, then press <b>&#9654; Train</b>&mdash;notice it struggles and leaves red rings on misclassified dots.</li>
+          <li>Drag <b>Hidden layers</b> to <b>3</b> and <b>Neurons per layer</b> to <b>8</b> to reset and retrain with a bigger brain. If accuracy stalls, click <b>New brain</b> to try fresh starting weights.</li>
+          <li>Watch the boundary bend into a spiral toward 95%&ndash;100% accuracy as <b>The brain</b> weights shift.</li>
+        </ol>
+      </div>
+      <div class="tutorial-card">
+        <h3><span class="tutorial-num">3</span>Draw your own dataset</h3>
+        <ol>
+          <li>Click <b>Clear dots</b> to start fresh.</li>
+          <li>Click anywhere on the canvas to drop <b>Orange</b> dots.</li>
+          <li>Click <b>Blue</b> (or press <kbd>2</kbd>, or right-click / <kbd>Shift</kbd> + click) to place <b>Blue</b> dots&mdash;try trapping one color inside a ring of the other.</li>
+          <li>Click <b>Step</b> a few times to train 1 epoch at a time, press <b>&#9654; Train</b> to finish, or click <b>New brain</b> to scramble the weights and relearn.</li>
+        </ol>
+      </div>
+      <div class="tutorial-card">
+        <h3><span class="tutorial-num">4</span>Experiment with the controls</h3>
+        <ul>
+          <li>Drag <b>Learning rate</b> up to <b>1</b> while training to watch it bounce around, or down to <b>0.001</b> to see it crawl.</li>
+          <li>Use <kbd>1</kbd> and <kbd>2</kbd> to switch paint colors and <kbd>Space</kbd> to start or pause training.</li>
+          <li>Open <b>How does this work?</b> in the right panel for a plain-English breakdown of layers, weights, and gradient descent.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>Built by Sebastian in collaboration with an AI assistant &middot; Everything runs in your browser, with no data sent anywhere.</footer>
+
+<script>
+/* ===================== Tiny neural network ===================== */
+function gauss() {
+  let u = 0, v = 0;
+  while (u === 0) u = Math.random();
+  while (v === 0) v = Math.random();
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+}
+const sigmoid = z => 1 / (1 + Math.exp(-z));
+
+class Net {
+  constructor(sizes) {
+    this.sizes = sizes;
+    this.W = []; this.b = [];
+    for (let l = 1; l < sizes.length; l++) {
+      const n = sizes[l], m = sizes[l - 1];
+      this.W.push(Array.from({ length: n }, () => Array.from({ length: m }, () => gauss() * Math.sqrt(1 / m))));
+      this.b.push(new Array(n).fill(0));
+    }
+  }
+  forward(x) {
+    const acts = [x];
+    let a = x;
+    for (let l = 0; l < this.W.length; l++) {
+      const last = l === this.W.length - 1;
+      const W = this.W[l], b = this.b[l], next = new Array(W.length);
+      for (let i = 0; i < W.length; i++) {
+        let z = b[i];
+        for (let j = 0; j < a.length; j++) z += W[i][j] * a[j];
+        next[i] = last ? sigmoid(z) : Math.tanh(z);
+      }
+      a = next;
+      acts.push(a);
+    }
+    return acts;
+  }
+  predict(x) { const acts = this.forward(x); return acts[acts.length - 1][0]; }
+  trainOne(x, y, lr) {
+    const acts = this.forward(x);
+    const L = this.W.length;
+    let delta = [acts[L][0] - y];            // sigmoid + cross-entropy gradient
+    for (let l = L - 1; l >= 0; l--) {
+      const aPrev = acts[l];
+      let deltaPrev = null;
+      if (l > 0) {
+        deltaPrev = new Array(aPrev.length).fill(0);
+        for (let i = 0; i < delta.length; i++)
+          for (let j = 0; j < aPrev.length; j++) deltaPrev[j] += this.W[l][i][j] * delta[i];
+        for (let j = 0; j < aPrev.length; j++) deltaPrev[j] *= (1 - aPrev[j] * aPrev[j]);
+      }
+      for (let i = 0; i < delta.length; i++) {
+        for (let j = 0; j < aPrev.length; j++) this.W[l][i][j] -= lr * delta[i] * aPrev[j];
+        this.b[l][i] -= lr * delta[i];
+      }
+      delta = deltaPrev;
+    }
+  }
+}
+
+/* ===================== State ===================== */
+const LR_STEPS = [0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1];
+let points = [];          // {x, y, label} with x,y in [-1, 1]
+let net;
+let epoch = 0;
+let training = false;
+let lossHistory = [];
+let paintLabel = 1;       // 1 = orange, 0 = blue
+let hover = null;
+
+const $ = id => document.getElementById(id);
+const plot = $('plot'), ctx = plot.getContext('2d');
+const lossChart = $('lossChart'), lctx = lossChart.getContext('2d');
+const netView = $('netView'), nctx = netView.getContext('2d');
+
+const RES = 70;   // heat map resolution
+const heat = document.createElement('canvas');
+heat.width = heat.height = RES;
+const hctx = heat.getContext('2d');
+const heatImg = hctx.createImageData(RES, RES);
+
+function layerSizes() {
+  const layers = +$('layers').value, neurons = +$('neurons').value;
+  return [2, ...Array(layers).fill(neurons), 1];
+}
+function newNet() {
+  net = new Net(layerSizes());
+  epoch = 0; lossHistory = [];
+  updateStats(); draw();
+}
+
+/* ===================== Data patterns ===================== */
+function makePreset(name) {
+  const pts = [], N = 160;
+  const jitter = s => gauss() * s;
+  for (let i = 0; i < N; i++) {
+    if (name === 'blobs') {
+      const label = i % 2;
+      const c = label ? 0.45 : -0.45;
+      pts.push({ x: c + jitter(0.2), y: c + jitter(0.2), label });
+    } else if (name === 'xor') {
+      const x = Math.random() * 1.8 - 0.9, y = Math.random() * 1.8 - 0.9;
+      if (Math.abs(x) < 0.06 || Math.abs(y) < 0.06) { i--; continue; }
+      pts.push({ x, y, label: x * y > 0 ? 1 : 0 });
+    } else if (name === 'circle') {
+      const label = i % 2;
+      const r = label ? Math.random() * 0.42 : 0.62 + Math.random() * 0.3;
+      const t = Math.random() * Math.PI * 2;
+      pts.push({ x: r * Math.cos(t), y: r * Math.sin(t), label });
+    } else if (name === 'spiral') {
+      const label = i % 2;
+      const k = Math.floor(i / 2) / (N / 2);
+      const r = 0.08 + k * 0.82;
+      const t = k * 2.5 * Math.PI + (label ? Math.PI : 0);
+      pts.push({ x: r * Math.cos(t) + jitter(0.025), y: r * Math.sin(t) + jitter(0.025), label });
+    }
+  }
+  return pts.map(p => ({ x: clamp(p.x), y: clamp(p.y), label: p.label }));
+}
+const clamp = v => Math.max(-0.98, Math.min(0.98, v));
+
+/* ===================== Training ===================== */
+function trainEpoch() {
+  if (!points.length) return;
+  const lr = LR_STEPS[+$('lr').value];
+  const order = points.map((_, i) => i);
+  for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+  for (const i of order) { const p = points[i]; net.trainOne([p.x, p.y], p.label, lr); }
+  epoch++;
+}
+function evaluate() {
+  if (!points.length) return { loss: null, acc: null };
+  let loss = 0, correct = 0;
+  for (const p of points) {
+    const q = Math.min(1 - 1e-7, Math.max(1e-7, net.predict([p.x, p.y])));
+    loss += -(p.label * Math.log(q) + (1 - p.label) * Math.log(1 - q));
+    if ((q > 0.5 ? 1 : 0) === p.label) correct++;
+  }
+  return { loss: loss / points.length, acc: correct / points.length };
+}
+
+/* ===================== Drawing ===================== */
+const ORANGE = [245, 158, 11], BLUE = [56, 189, 248], DARK = [11, 18, 32];
+function mix(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+
+function drawHeat() {
+  const d = heatImg.data;
+  for (let r = 0; r < RES; r++) {
+    for (let c = 0; c < RES; c++) {
+      const x = (c + 0.5) / RES * 2 - 1, y = 1 - (r + 0.5) / RES * 2;
+      const p = net.predict([x, y]);
+      const conf = Math.abs(p - 0.5) * 2;
+      const col = mix(DARK, p > 0.5 ? ORANGE : BLUE, 0.12 + conf * 0.5);
+      const k = (r * RES + c) * 4;
+      d[k] = col[0]; d[k + 1] = col[1]; d[k + 2] = col[2]; d[k + 3] = 255;
+    }
+  }
+  hctx.putImageData(heatImg, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(heat, 0, 0, plot.width, plot.height);
+}
+function toCanvas(x, y) { return [(x + 1) / 2 * plot.width, (1 - y) / 2 * plot.height]; }
+
+function draw() {
+  drawHeat();
+  // axes
+  ctx.strokeStyle = 'rgba(148,163,184,.18)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(plot.width / 2, 0); ctx.lineTo(plot.width / 2, plot.height);
+  ctx.moveTo(0, plot.height / 2); ctx.lineTo(plot.width, plot.height / 2); ctx.stroke();
+  // points
+  for (const p of points) {
+    const [cx, cy] = toCanvas(p.x, p.y);
+    const wrong = epoch > 0 && ((net.predict([p.x, p.y]) > 0.5 ? 1 : 0) !== p.label);
+    ctx.beginPath(); ctx.arc(cx, cy, 6.5, 0, Math.PI * 2);
+    ctx.fillStyle = p.label ? '#f59e0b' : '#38bdf8'; ctx.fill();
+    ctx.lineWidth = wrong ? 3 : 1.5; ctx.strokeStyle = wrong ? '#f43f5e' : '#ffffff'; ctx.stroke();
+  }
+  drawLoss(); drawNet();
+}
+
+function drawLoss() {
+  const w = lossChart.width, h = lossChart.height;
+  lctx.clearRect(0, 0, w, h);
+  if (lossHistory.length < 2) {
+    lctx.fillStyle = '#64748b'; lctx.font = '13px Segoe UI, sans-serif';
+    lctx.fillText('Train to see the loss drop', 10, h / 2 + 4); return;
+  }
+  const max = Math.max(...lossHistory, 0.01);
+  lctx.strokeStyle = '#a78bfa'; lctx.lineWidth = 2; lctx.beginPath();
+  lossHistory.forEach((v, i) => {
+    const x = i / (lossHistory.length - 1) * (w - 10) + 5, y = h - 6 - (v / max) * (h - 14);
+    i ? lctx.lineTo(x, y) : lctx.moveTo(x, y);
+  });
+  lctx.stroke();
+}
+
+function drawNet() {
+  const w = netView.width, h = netView.height;
+  nctx.clearRect(0, 0, w, h);
+  const sizes = net.sizes;
+  const pos = sizes.map((n, l) => Array.from({ length: n }, (_, i) => [
+    20 + l * (w - 40) / (sizes.length - 1),
+    n === 1 ? h / 2 : 14 + i * (h - 28) / (n - 1)
+  ]));
+  let maxW = 0.001;
+  net.W.forEach(L => L.forEach(r => r.forEach(v => { maxW = Math.max(maxW, Math.abs(v)); })));
+  net.W.forEach((L, l) => L.forEach((row, i) => row.forEach((v, j) => {
+    const [x1, y1] = pos[l][j], [x2, y2] = pos[l + 1][i];
+    const alpha = (0.15 + 0.85 * Math.abs(v) / maxW).toFixed(2);
+    nctx.strokeStyle = (v > 0 ? 'rgba(245,158,11,' : 'rgba(56,189,248,') + alpha + ')';
+    nctx.lineWidth = 0.5 + 3 * Math.abs(v) / maxW;
+    nctx.beginPath(); nctx.moveTo(x1, y1); nctx.lineTo(x2, y2); nctx.stroke();
+  })));
+  pos.forEach((layer, l) => layer.forEach(([x, y]) => {
+    nctx.beginPath(); nctx.arc(x, y, l === 0 || l === sizes.length - 1 ? 7 : 5, 0, Math.PI * 2);
+    nctx.fillStyle = '#e2e8f0'; nctx.fill();
+  }));
+}
+
+/* ===================== UI ===================== */
+function updateStats() {
+  const { loss, acc } = evaluate();
+  $('epoch').textContent = epoch;
+  $('loss').textContent = loss === null ? '–' : loss.toFixed(3);
+  $('acc').textContent = acc === null ? '–' : Math.round(acc * 100) + '%';
+  let mood;
+  if (!points.length) mood = 'Add some dots to get started';
+  else if (new Set(points.map(p => p.label)).size < 2) mood = 'Add dots of both colors';
+  else if (epoch === 0) mood = 'Ready. Press Train!';
+  else if (acc < 0.6) mood = '🤔 Totally confused…';
+  else if (acc < 0.85) mood = '🧐 Starting to see a pattern';
+  else if (acc < 0.98) mood = '😊 Almost got it!';
+  else mood = '🎉 Nailed it!';
+  $('mood').textContent = mood;
+  return loss;
+}
+function setTraining(on) {
+  training = on && points.length > 0;
+  $('train').innerHTML = training ? '&#10074;&#10074; Pause' : '&#9654; Train';
+}
+function loop() {
+  if (training) {
+    for (let k = 0; k < 4; k++) trainEpoch();
+    const loss = updateStats();
+    if (loss !== null) { lossHistory.push(loss); if (lossHistory.length > 300) lossHistory.shift(); }
+    draw();
+    updateReadout();
+  }
+  requestAnimationFrame(loop);
+}
+
+function eventToData(e) {
+  const r = plot.getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width * 2 - 1;
+  const y = 1 - (e.clientY - r.top) / r.height * 2;
+  return [clamp(x), clamp(y)];
+}
+function addPoint(e, flip) {
+  const [x, y] = eventToData(e);
+  points.push({ x, y, label: flip ? 1 - paintLabel : paintLabel });
+  updateStats(); draw();
+}
+function updateReadout() {
+  if (!hover) return;
+  const p = net.predict(hover);
+  const label = p > 0.5 ? 'orange' : 'blue';
+  const conf = Math.round(Math.max(p, 1 - p) * 100);
+  $('readout').textContent = `Network says: ${conf}% sure this spot is ${label}`;
+}
+
+plot.addEventListener('click', e => addPoint(e, e.shiftKey));
+plot.addEventListener('contextmenu', e => { e.preventDefault(); addPoint(e, true); });
+plot.addEventListener('mousemove', e => { hover = eventToData(e); updateReadout(); });
+plot.addEventListener('mouseleave', () => { hover = null; $('readout').textContent = 'Hover over the canvas to see what the network thinks'; });
+
+function setPaint(label) {
+  paintLabel = label;
+  $('paintA').setAttribute('aria-pressed', label === 1);
+  $('paintB').setAttribute('aria-pressed', label === 0);
+}
+$('paintA').onclick = () => setPaint(1);
+$('paintB').onclick = () => setPaint(0);
+$('preset').onchange = e => {
+  if (!e.target.value) return;
+  points = makePreset(e.target.value);
+  e.target.value = '';
+  newNet();
+};
+$('clear').onclick = () => { points = []; setTraining(false); newNet(); };
+$('train').onclick = () => setTraining(!training);
+$('step').onclick = () => {
+  setTraining(false);
+  trainEpoch();
+  const loss = updateStats();
+  if (loss !== null) lossHistory.push(loss);
+  draw();
+};
+$('reset').onclick = () => newNet();
+for (const id of ['layers', 'neurons']) {
+  $(id).oninput = () => { $(id + 'Val').textContent = $(id).value; newNet(); };
+}
+$('lr').oninput = () => { $('lrVal').textContent = LR_STEPS[+$('lr').value]; };
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'SELECT') return;
+  if (e.key === '1') setPaint(1);
+  if (e.key === '2') setPaint(0);
+  if (e.code === 'Space') { e.preventDefault(); setTraining(!training); }
+});
+
+/* Start with an example so the page is never empty */
+points = makePreset('blobs');
+newNet();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
